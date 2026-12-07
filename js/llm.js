@@ -4,7 +4,7 @@
           (3) offline rule-based engine (always works, labelled "Offline"). */
 (function(){
 const DEF={provider:"auto",geminiKey:"",geminiModel:"gemini-flash-latest",timeoutMs:22000};
-function settings(){try{return Object.assign({},DEF,(window.APP_CONFIG||{}),JSON.parse(localStorage.getItem("numa_ai_settings")||"{}"));}catch(e){return Object.assign({},DEF);}}
+function settings(){try{const stored=JSON.parse(localStorage.getItem("numa_ai_settings")||"{}");if(stored&&typeof stored==="object"&&!String(stored.geminiKey||"").trim())delete stored.geminiKey;return Object.assign({},DEF,(window.APP_CONFIG||{}),stored);}catch(e){return Object.assign({},DEF,(window.APP_CONFIG||{}));}}
 function save(s){localStorage.setItem("numa_ai_settings",JSON.stringify(s));}
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout after "+ms+"ms")),ms))]);}
 async function gemini(sys,messages,s,json){
