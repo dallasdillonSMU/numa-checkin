@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numa Check-In · AI client check-in & clinician dashboard (pilot prototype)</title>
+<meta name="description" content="Pilot prototype: AI-assisted nightly check-ins (PHQ-9, GAD-7, AA 10th Step, journaling) with sentiment and risk analysis for clinicians. Synthetic data only.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%231f5f5b'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Georgia'>N</text></svg>">
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>Pilot prototype · synthetic demo data only.</strong> Not a crisis service. In an emergency call <a href="tel:911">911</a>. For suicidal thoughts or emotional distress call or text <a href="tel:988">988</a>.</div>
+<header class="topbar">
+  <a class="brand" href="#/"><span class="logo">N</span><span><b>Numa Check-In</b><small>Numa Recovery Centers · pilot</small></span></a>
+  <nav id="nav">
+    <a href="#/checkin" data-r="checkin">Client check-in</a>
+    <a href="#/dashboard" data-r="dashboard">Clinician dashboard</a>
+    <a href="#/kb" data-r="kb">Knowledge base</a>
+    <a href="#/about" data-r="about">About & safety</a>
+    <a href="#/settings" data-r="settings" title="AI settings">⚙︎</a>
+  </nav>
+</header>
+<main id="view" tabindex="-1"></main>
+<footer class="foot">
+  <span>ITOM 6216 Generative AI for Business · Final project prototype · Dallas Dillon</span>
+  <span id="aiStatus" class="ai-status"></span>
+</footer>
+<div id="crisisModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="crisisTitle"></div>
+<script src="config.js"></script>
+<script src="js/kb.js"></script>
+<script src="js/rag.js"></script>
+<script src="js/safety.js"></script>
+<script src="js/instruments.js"></script>
+<script src="js/llm.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/store.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/checkin.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
