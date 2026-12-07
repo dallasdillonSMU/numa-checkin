@@ -1,9 +1,47 @@
 /* Model access with graceful degradation.
-   Order: (1) Google Gemini if a key is set in Settings (kept only in this browser),
+   Order: (1) Google Gemini if a key is set (Settings or a #key= URL hash; kept only in this browser),
           (2) free keyless community endpoint (Pollinations.ai, OpenAI-compatible),
           (3) offline rule-based engine (always works, labelled "Offline"). */
 (function(){
 const DEF={provider:"auto",geminiKey:"",geminiModel:"gemini-flash-latest",timeoutMs:22000};
+const status={last:null,errors:[]};
+/* Read #key= (or ?key= / &key= inside the hash) before any settings() call.
+   Keep the rest of the hash route. Never log the key. */
+function applyHashKey(){
+  const hash=location.hash||"";
+  if(hash.indexOf("key=")<0) return;
+  const body=hash.charAt(0)==="#"?hash.slice(1):hash;
+  let path="", query="";
+  const q=body.indexOf("?");
+  if(q>=0){path=body.slice(0,q);query=body.slice(q+1);}
+  else if(body.charAt(0)==="/"){
+    const amp=body.indexOf("&");
+    if(amp<0||!/(^|&)key=/.test(body.slice(amp))) return;
+    path=body.slice(0,amp);query=body.slice(amp+1);
+  }else query=body;
+  if(!/(^|&)key=/.test(query)) return;
+  const params=new URLSearchParams(query);
+  if(!params.has("key")) return;
+  const key=(params.get("key")||"").trim();
+  params.delete("key");
+  if(key){
+    let stored={};
+    try{const parsed=JSON.parse(localStorage.getItem("numa_ai_settings")||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))stored=parsed;}catch(e){stored={};}
+    stored.geminiKey=key;
+    if(!String(stored.geminiModel||"").trim()) stored.geminiModel="gemini-flash-lite-latest";
+    try{localStorage.setItem("numa_ai_settings",JSON.stringify(stored));}catch(e){}
+    const prov=stored.provider||(window.APP_CONFIG&&window.APP_CONFIG.provider)||"auto";
+    if(prov==="auto"||prov==="gemini"){
+      status.last="Gemini";
+      const el=document.getElementById("aiStatus");
+      if(el) el.textContent="AI: Gemini";
+    }
+  }
+  const qs=params.toString();
+  const nextHash=path?(("#"+path)+(qs?"?"+qs:"")):(qs?"#"+qs:"");
+  try{history.replaceState(null,"",location.pathname+location.search+nextHash);}catch(e){}
+}
+applyHashKey();
 function settings(){try{const stored=JSON.parse(localStorage.getItem("numa_ai_settings")||"{}");if(stored&&typeof stored==="object"&&!String(stored.geminiKey||"").trim())delete stored.geminiKey;return Object.assign({},DEF,(window.APP_CONFIG||{}),stored);}catch(e){return Object.assign({},DEF,(window.APP_CONFIG||{}));}}
 function save(s){localStorage.setItem("numa_ai_settings",JSON.stringify(s));}
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout after "+ms+"ms")),ms))]);}
@@ -28,7 +66,6 @@ async function pollinations(sys,messages,s,json){
   if(!t.trim()) throw new Error("Free LLM empty response"); return t;
 }
 function freeWait(){try{sessionStorage.setItem("numa_free_cd",freeCooldownUntil);}catch(e){}return Math.max(0,freeCooldownUntil-Date.now());}
-const status={last:null,errors:[]};
 async function chat(sys,messages,{json=false,maxWaitFree=0,onWait=null}={}){
   const s=settings(); const order=[];
   if(s.provider==="offline") return {text:null,provider:"offline"};
